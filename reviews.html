@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="styles.css">
+  <title>CozyBite — Reviews</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CozyBite</div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="menu.html" class="nav-link">Menu</a>
+      <a href="gallery.html" class="nav-link">Gallery</a>
+      <a href="booking.html" class="nav-link">Book</a>
+      <a href="reviews.html" class="nav-link active">Reviews</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2 style="margin:0 0 8px 0">Reviews</h2>
+    <p style="color:var(--muted);margin:0 0 12px 0">Read what guests say or leave your own short review.</p>
+
+    <form id="reviewForm" class="card" style="padding:12px;margin-bottom:12px;">
+      <label>
+        Name
+        <input name="name" required placeholder="Your name" />
+      </label>
+      <label>
+        Rating (1-5)
+        <input type="number" name="rating" min="1" max="5" value="5" required />
+      </label>
+      <label>
+        Review
+        <input name="text" required placeholder="Short comment" />
+      </label>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn" type="submit">Submit</button>
+        <button id="clearReviews" class="btn outline" type="button">Clear all</button>
+      </div>
+      <p id="reviewMsg" style="color:var(--muted);margin-top:8px"></p>
+    </form>
+
+    <div id="reviewsList"></div>
+  </main>
+
+  <footer class="footer">
+    <div>© <span id="year"></span> CozyBite</div>
+    <div class="socials">
+      <a href="#" aria-label="instagram">IG</a>
+      <a href="#" aria-label="facebook">FB</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    import './script.js';
+
+    const form = document.getElementById('reviewForm');
+    const list = document.getElementById('reviewsList');
+    const msg = document.getElementById('reviewMsg');
+    const clearBtn = document.getElementById('clearReviews');
+
+    function render(){
+      const reviews = JSON.parse(localStorage.getItem('reviews') || '[]').slice().reverse();
+      list.innerHTML = reviews.length ? reviews.map(r=>`
+        <div class="card" style="padding:10px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${escapeHtml(r.name)}</strong>
+            <span style="color:var(--accent)">★ ${r.rating}</span>
+          </div>
+          <p style="margin:8px 0 0 0;color:var(--muted)">${escapeHtml(r.text)}</p>
+        </div>
+      `).join('') : '<p style="color:var(--muted)">No reviews yet. Be the first!</p>';
+    }
+
+    function escapeHtml(s=''){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    form.addEventListener('submit',(e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      if (!data.name || !data.text) { msg.textContent = 'Please add a name and comment.'; return; }
+      const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+      reviews.push({...data, id:Date.now()});
+      localStorage.setItem('reviews', JSON.stringify(reviews));
+      msg.style.color = 'green';
+      msg.textContent = 'Thanks for your review!';
+      form.reset();
+      render();
+    });
+
+    clearBtn.addEventListener('click',()=>{
+      if (!confirm('Clear all reviews?')) return;
+      localStorage.removeItem('reviews');
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
