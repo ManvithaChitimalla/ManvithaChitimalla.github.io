@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="styles.css">
+  <title>CozyBite — Book a Table</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">CozyBite</div>
+    <nav class="nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="menu.html" class="nav-link">Menu</a>
+      <a href="gallery.html" class="nav-link">Gallery</a>
+      <a href="booking.html" class="nav-link active">Book</a>
+      <a href="reviews.html" class="nav-link">Reviews</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2 style="margin:0 0 8px 0">Table Booking</h2>
+    <p style="color:var(--muted);margin:0 0 12px 0">Reserve a table quickly — fields are simple.</p>
+
+    <form id="bookingForm" class="card" style="padding:12px;">
+      <label>
+        Name
+        <input name="name" required placeholder="Your name" />
+      </label>
+
+      <label>
+        Phone
+        <input name="phone" required placeholder="Phone number" pattern="\\d{6,15}" />
+      </label>
+
+      <label>
+        Date & time
+        <input type="datetime-local" name="datetime" required />
+      </label>
+
+      <label>
+        Party size
+        <input type="number" name="guests" min="1" max="20" value="2" required />
+      </label>
+
+      <label>
+        Notes (optional)
+        <input name="notes" placeholder="Allergies, requests..." />
+      </label>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="submit" class="btn" style="border:none">Book</button>
+        <a href="index.html" class="btn outline" style="text-align:center">Cancel</a>
+      </div>
+
+      <p id="bookingMsg" style="margin:10px 0 0 0;color:var(--muted)"></p>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <div>© <span id="year"></span> CozyBite</div>
+    <div class="socials">
+      <a href="#" aria-label="instagram">IG</a>
+      <a href="#" aria-label="facebook">FB</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    import './script.js';
+    const form = document.getElementById('bookingForm');
+    const msg = document.getElementById('bookingMsg');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      // Simple validation
+      if (!data.name || !data.phone || !data.datetime) {
+        msg.textContent = 'Please complete required fields.';
+        return;
+      }
+      // Save to localStorage as a basic demo (beginner-friendly)
+      const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+      bookings.push({...data, id:Date.now()});
+      localStorage.setItem('bookings', JSON.stringify(bookings));
+      msg.style.color = 'green';
+      msg.textContent = 'Booked! We look forward to seeing you.';
+      form.reset();
+    });
+  </script>
+</body>
+</html>
